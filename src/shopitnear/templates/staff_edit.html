@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Edit order · Dahiya Traders{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <p class="location">{{ order.household.tower }} · Flat {{ order.household.flat }}</p>
+  <h1>Edit and confirm</h1>
+  <p>{{ order.resident_name }} · {{ order.mobile }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="window_id">Delivery date and time</label>
+    <select id="window_id" name="window_id" required>
+    {% for window in windows %}
+      <option value="{{ window.id }}"{% if window.id == order.window_id %} selected{% endif %}>{{ window_label(window.starts_at, window.ends_at) }}</option>
+    {% endfor %}
+    </select>
+    <p>Set a quantity to zero to remove that item. Add another item to make a substitution.</p>
+    {% for product in products %}
+    <article class="product">
+      <div>
+        <h3>{{ product.name }}</h3>
+        <p class="muted">{{ product.unit }} · {{ product.price_paise | rupees }}{% if not product.available %} · Unavailable{% endif %}</p>
+      </div>
+      <label class="quantity">
+        <span class="sr-only">{{ product.name }} quantity</span>
+        <input type="number" name="quantity_{{ product.id }}" value="{{ quantities.get(product.id, 0) }}" min="0" max="{{ 20 if product.available else 0 }}" inputmode="numeric">
+      </label>
+    </article>
+    {% endfor %}
+    <button type="submit">Review changes</button>
+  </form>
+  <p><a href="/staff/queue">Back to delivery queue</a></p>
+</section>
+{% endblock %}

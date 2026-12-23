@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ShopitNear{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='shop.css') }}">
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="/">Dahiya Traders</a>
+    <nav aria-label="{{ t('Shop links') }}">
+      {% if not staff_page %}
+      <a id="language-switch" href="{{ switch_url }}" lang="{{ 'en' if locale == 'hi' else 'hi' }}">{{ 'English' if locale == 'hi' else 'हिन्दी' }}</a>
+      {% endif %}
+      <a href="/staff/queue">{{ t('Shopkeeper') }}</a>
+    </nav>
+  </header>
+  <main class="shell">{% block main %}{% endblock %}</main>
+</body>
+</html>

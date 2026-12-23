@@ -1,0 +1,103 @@
+:root {
+  color-scheme: light;
+  --ink: #2a0d12;
+  --muted: #6d5155;
+  --cream: #fffdf6;
+  --yellow: #ffc21a;
+  --red: #c0122d;
+  --line: #e8ddcd;
+  font: 17px/1.45 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--yellow);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--ink); text-underline-offset: .17em; }
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .9rem max(1.1rem, calc((100vw - 69rem) / 2));
+  background: var(--cream);
+}
+.brand { font-weight: 800; text-decoration: none; }
+.masthead nav { display: flex; gap: 1rem; }
+.shell { max-width: 72rem; margin: auto; padding: 2.4rem 1.1rem 3.5rem; }
+.location { margin: 0 0 .45rem; font-size: .86rem; font-weight: 750; }
+h1, h2, h3, h4 { line-height: 1.13; }
+h1 { font-size: clamp(2rem, 6vw, 3.4rem); margin: 0 0 1.25rem; letter-spacing: -.04em; }
+h2 { margin: 0 0 1rem; font-size: 1.4rem; letter-spacing: -.02em; }
+h3 { margin: 0 0 .25rem; font-size: 1.05rem; }
+h4 { margin: 1rem 0 .3rem; }
+p { margin: .55rem 0; }
+.panel { background: var(--cream); border-radius: 1.05rem; padding: 1.35rem; }
+.narrow { max-width: 39rem; margin-inline: auto; }
+.muted, small { color: var(--muted); font-size: .89rem; }
+.window { font-weight: 750; }
+.shop-grid, .queue-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem; align-items: start; }
+.queue-grid { grid-template-columns: 1fr 1fr; }
+.queue-heading { display: flex; align-items: start; justify-content: space-between; gap: .7rem; }
+.product { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: 1rem 0; }
+.product + .product, .queue-order + .queue-order { border-top: 1px solid var(--line); }
+.product p { margin: 0; }
+.product[hidden] { display: none; }
+.quantity input { width: 4rem; text-align: center; }
+label { display: block; font-weight: 700; margin: .8rem 0 .25rem; }
+input:not([type=hidden]):not([type=checkbox]), select, textarea {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: .55rem .65rem;
+  border: 1px solid #a38b8e;
+  border-radius: .45rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+.checkbox-label { display: flex; align-items: center; gap: .55rem; }
+.checkbox-label input { inline-size: 1.2em; block-size: 1.2em; }
+textarea { resize: vertical; }
+.fields-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.quantity input:not([type=hidden]) { width: 4rem; }
+button {
+  display: inline-block;
+  min-height: 2.6rem;
+  margin-top: .7rem;
+  padding: .55rem 1rem;
+  color: white;
+  background: var(--red);
+  border: 1px solid var(--red);
+  border-radius: .45rem;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+.checkout button { width: 100%; }
+.notice { padding: .7rem .85rem; background: #fff0c4; border-radius: .45rem; }
+.notice ul { margin-bottom: .4rem; }
+.field-error { color: var(--red); font-weight: 700; }
+button.secondary { background: var(--cream); border-color: var(--ink); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.status { display: inline-block; padding: .3rem .6rem; border-radius: .4rem; background: #ffe1a2; }
+.status[data-state="Delivered"] { background: #ddf2dc; color: #223e21; }
+.status[data-state="Cancelled"] { background: #f9dde0; }
+.status[data-state="Missed"] { background: #f9dde0; }
+.receipt-lines { list-style: none; padding: 0; margin: 1rem 0; }
+.receipt-lines li { display: flex; justify-content: space-between; gap: .65rem; padding: .5rem 0; }
+.receipt-lines .total { border-top: 1px solid var(--line); font-weight: 800; }
+.queue-order { padding: 1rem 0; }
+.queue-order ul { padding-left: 1.2rem; }
+.queue-action, .missed-panel { margin: 0 0 1rem; }
+.action-link { display: inline-block; padding: .65rem .95rem; background: var(--cream); border-radius: .45rem; font-weight: 750; }
+.follow-up-form { max-width: 30rem; }
+.run-drop + .run-drop { margin-top: .85rem; }
+.shopping-list { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 670px) {
+  .shell { padding-top: 1.65rem; }
+  .shop-grid, .queue-grid, .fields-pair { grid-template-columns: 1fr; }
+  .fields-pair { gap: 0; }
+  .panel { padding: 1.1rem; }
+}

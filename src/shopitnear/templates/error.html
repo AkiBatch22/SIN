@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Check your request') }} · ShopitNear{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <h1>{{ t('Check your request') }}</h1>
+  <p role="alert">{{ t(message) }}</p>
+  <a href="{{ back_url }}">{{ t('Go back') }}</a>
+</section>
+{% endblock %}

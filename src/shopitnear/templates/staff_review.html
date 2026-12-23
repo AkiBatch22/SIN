@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Review changes · Dahiya Traders{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <p class="location">{{ order.household.tower }} · Flat {{ order.household.flat }}</p>
+  <h1>Review changes</h1>
+  <p>{{ order.resident_name }} · {{ order.mobile }}</p>
+  <p class="window">{{ window_label(window.starts_at, window.ends_at) }}</p>
+  <ul class="receipt-lines">
+    {% for line in revised.lines %}
+    <li><span>{{ line[1] }} × {{ line[3] }} <small>({{ line[4] }})</small></span><strong>{{ (line[1] * line[2]) | rupees }}</strong></li>
+    {% endfor %}
+    <li><span>Delivery</span><strong>{{ revised.fee | rupees }}</strong></li>
+    <li class="total"><span>Total</span><strong>{{ total | rupees }}</strong></li>
+  </ul>
+  <p>Agree on the changes with the resident by phone or WhatsApp before confirming.</p>
+  <form method="post" action="/staff/orders/{{ order.id }}/confirm">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="adjustment" value="{{ review }}">
+    <label class="checkbox-label"><input type="checkbox" name="agreed" value="yes" required> The resident agreed to these changes</label>
+    <button type="submit">Confirm updated order</button>
+  </form>
+  <p><a href="/staff/orders/{{ order.id }}/edit">Edit the request</a></p>
+</section>
+{% endblock %}

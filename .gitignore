@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+.local/
+.vercel/
+founder-deck/
+founder-deck-lean-canvas/
+qa-live/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/

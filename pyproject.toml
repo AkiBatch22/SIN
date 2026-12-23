@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shopitnear"
+version = "0.1.0"
+description = "Local ShopitNear V1 storefront and delivery queue"
+readme = "README.md"
+requires-python = ">=3.13,<3.15"
+dependencies = [
+    "alembic>=1.16,<2",
+    "fastapi>=0.115,<1",
+    "itsdangerous>=2.2,<3",
+    "jinja2>=3.1,<4",
+    "psycopg[binary]>=3.2,<4",
+    "pwdlib[argon2]>=0.2,<1",
+    "pydantic-settings>=2.10,<3",
+    "python-multipart>=0.0.20,<1",
+    "sqlalchemy>=2.0,<2.1",
+    "tzdata>=2025.2",
+    "uvicorn>=0.35,<1",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28,<1", "playwright>=1.55,<2", "pytest>=8.4,<10", "ruff>=0.12,<1"]
+
+[project.scripts]
+shopitnear-seed = "shopitnear.setup:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/shopitnear"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = [".local", "qa-live"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]

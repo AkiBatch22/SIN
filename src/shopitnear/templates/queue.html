@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Delivery queue · {{ store.name }}{% endblock %}
+{% block main %}
+<div class="queue-heading">
+  <div><p class="location">{{ store.society }}</p><h1>Delivery queue</h1></div>
+  <form method="post" action="/staff/sign-out">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="secondary">Sign out</button>
+  </form>
+</div>
+<p class="queue-action"><a class="action-link" href="/staff/orders/manual">Log manual order</a></p>
+{% if missed %}
+<section class="panel missed-panel" aria-label="Missed deliveries">
+  <h2>Missed deliveries</h2>
+  <p class="muted">Agree on a new delivery window with the resident, or cancel the order.</p>
+  {% for attempt in missed %}
+  {% set order = attempt.order %}
+  <article class="queue-order">
+    <h3>{{ order.household.tower }} · Flat {{ order.household.flat }}</h3>
+    <p>{{ order.source }}{% if order.resident_name %} · {{ order.resident_name }}{% endif %}{% if order.mobile %} · {{ order.mobile }}{% endif %}</p>
+    {% if order.shopping_list %}
+    <p class="shopping-list">{{ order.shopping_list }}</p>
+    {% else %}
+    <ul>{% for line in order.lines %}<li>{{ line.quantity }} × {{ line.name }}</li>{% endfor %}</ul>
+    {% endif %}
+    <form class="follow-up-form" method="post" action="/staff/missed/{{ attempt.id }}/resolve">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if windows %}
+      <label for="missed-window-{{ attempt.id }}">New delivery window</label>
+      <select id="missed-window-{{ attempt.id }}" name="window_id" required>
+        <option value="" disabled selected>Choose a date and time</option>
+        {% for window in windows %}<option value="{{ window.id }}">{{ window_label(window.starts_at, window.ends_at) }}</option>{% endfor %}
+      </select>
+      <button type="submit" name="resolution" value="reschedule">Reschedule</button>
+      {% endif %}
+      <button class="secondary" type="submit" name="resolution" value="cancel" formnovalidate>Cancel missed order</button>
+    </form>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+<div class="queue-grid">
+  <section class="panel">
+    <h2>Requests</h2>
+    {% for order in requests %}
+    <article class="queue-order">
+      <h3>{{ order.household.tower }} · Flat {{ order.household.flat }}</h3>
+      <p>{{ order.resident_name }} · {{ order.mobile }}</p>
+      <ul>{% for line in order.lines %}<li>{{ line.quantity }} × {{ line.name }}</li>{% endfor %}</ul>
+      <p class="muted">{{ window_label(order.window.starts_at, order.window.ends_at) }}</p>
+      <form action="/staff/orders/{{ order.id }}/confirm" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit">Confirm order</button>
+      </form>
+      <p><a href="/staff/orders/{{ order.id }}/edit">Edit and confirm</a></p>
+    </article>
+    {% else %}<p class="muted">No orders awaiting confirmation.</p>{% endfor %}
+  </section>
+  <section class="panel">
+    <h2>Delivery runs</h2>
+    {% for run, groups in runs %}
+    <article class="queue-order">
+      <h3>{{ window_label(run.window.starts_at, run.window.ends_at) }}</h3>
+      {% set can_close = not run.closed_at and run.window.starts_at <= now %}
+      {% if can_close %}<p class="muted">Mark the missed drops. Closing this run marks the other orders delivered.</p>{% endif %}
+      {% for tower, attempts in groups %}
+      <h4>{{ tower }}</h4>
+      <ul>
+      {% for attempt in attempts %}
+        {% set order = attempt.order %}
+        <li class="run-drop">
+          <strong>Flat {{ order.household.flat }}</strong> · {{ order.source }}{% if order.resident_name %} · {{ order.resident_name }}{% endif %}{% if order.mobile %} · {{ order.mobile }}{% endif %}
+          {% if order.shopping_list %}
+          <p class="shopping-list">{{ order.shopping_list }}</p>
+          {% else %}
+          <ul>{% for line in order.lines %}<li>{{ line.quantity }} × {{ line.name }}</li>{% endfor %}</ul>
+          {% endif %}
+          {% if attempt.missed_at %}<span class="status" data-state="Missed">Missed</span>
+          {% elif attempt.delivered_at %}<span class="status" data-state="Delivered">Delivered</span>
+          {% elif can_close %}
+          <label class="checkbox-label"><input type="checkbox" name="missed_order" value="{{ order.id }}" form="close-run-{{ run.id }}"> Mark missed <span class="sr-only">Flat {{ order.household.flat }} {{ order.source }}</span></label>
+          {% else %}<span class="muted">Confirmed</span>{% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+      {% endfor %}
+      {% if run.closed_at %}
+      <p class="status" data-state="Delivered">Run closed</p>
+      {% elif can_close %}
+      <form method="post" action="/staff/runs/{{ run.id }}/close" id="close-run-{{ run.id }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit">Close delivery run</button>
+      </form>
+      {% else %}
+      <p class="muted">The run can be closed once its window starts.</p>
+      {% endif %}
+    </article>
+    {% else %}<p class="muted">Confirmed orders appear here.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

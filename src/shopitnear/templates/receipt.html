@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Order receipt') }} · {{ order.store.name }}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='receipt.js') }}" defer></script>{% endblock %}
+{% block main %}
+<article class="panel narrow">
+  <p class="location">{{ order.store.society }} · {{ order.household.tower }}, {{ t('Flat') }} {{ order.household.flat }}</p>
+  <h1>{{ t('Order receipt') }}</h1>
+  <div id="receipt-details" aria-live="polite">
+  {% set receipt_status = 'Missed' if missed else state %}
+  <strong id="order-status" class="status" data-state="{{ receipt_status }}">{{ t(receipt_status) }}</strong>
+  {% if state == "Requested" %}<p>{{ t('The store is checking your order.') }}</p>{% endif %}
+  {% if state == "Confirmed" and missed %}
+  <p class="notice">{{ t('Delivery was missed. The store will follow up to arrange another time.') }}</p>
+  {% elif state == "Confirmed" %}<p>{{ t('The store has confirmed your delivery.') }}</p>{% endif %}
+  {% if state == "Delivered" %}<p>{{ t('The store has marked your order delivered.') }}</p>{% endif %}
+  {% if state == "Cancelled" and order.confirmed_at %}
+  <p>{{ t('The store cancelled this order after a missed delivery.') }}</p>
+  {% elif state == "Cancelled" %}<p>{{ t('The store did not confirm this request before the delivery window started.') }}</p>{% endif %}
+  {% if order.adjustment %}
+  <aside class="notice">
+    <strong>{{ t('Updated by the store') }}</strong>
+    <p>{{ t('The receipt shows the basket and delivery time agreed with the store.') }}</p>
+  </aside>
+  {% endif %}
+  {% if state != "Cancelled" and not missed %}
+  <p class="window">{{ window_label(order.window.starts_at, order.window.ends_at, locale) }}</p>
+  {% endif %}
+  <ul class="receipt-lines">
+    {% for line in order.lines %}
+    <li><span>{{ line.quantity }} × {{ line.name }} <small>({{ line.unit }})</small></span><strong>{{ (line.quantity * line.unit_price_paise) | rupees }}</strong></li>
+    {% endfor %}
+    <li><span>{{ t('Delivery') }}</span><strong>{{ order.fee_paise | rupees }}</strong></li>
+    <li class="total"><span>{{ t('Total') }}</span><strong>{{ (order.subtotal_paise + order.fee_paise) | rupees }}</strong></li>
+  </ul>
+  </div>
+  <p class="muted">{{ t('Pay the store by cash or UPI at handoff. Save this private link to check the status.') }}</p>
+  <form method="post" action="/receipt/{{ token }}/reorder">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit">{{ t('Order again') }}</button>
+  </form>
+  <p><a href="/shop">{{ t('Back to the shop') }}</a></p>
+</article>
+{% endblock %}

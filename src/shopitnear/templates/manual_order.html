@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Log manual order · {{ store.name }}{% endblock %}
+{% block main %}
+<section class="panel narrow">
+  <p class="location">{{ store.society }}</p>
+  <h1>Log manual order</h1>
+  {% if message %}<p class="notice" role="alert" tabindex="-1" autofocus>{{ message }}</p>{% endif %}
+  {% if windows %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="submission_id" value="{{ submission_id }}">
+    <label for="source">Order source</label>
+    <select id="source" name="source" required>
+      <option value="Intercom"{% if values.source == "Intercom" %} selected{% endif %}>Intercom</option>
+      <option value="WhatsApp"{% if values.source == "WhatsApp" %} selected{% endif %}>WhatsApp</option>
+    </select>
+    <div class="fields-pair">
+      <div>
+        <label for="tower">Tower</label>
+        <input id="tower" name="tower" value="{{ values.get('tower', '') }}" required maxlength="60" placeholder="Tower A">
+      </div>
+      <div>
+        <label for="flat">Flat</label>
+        <input id="flat" name="flat" value="{{ values.get('flat', '') }}" required maxlength="30" placeholder="101">
+      </div>
+    </div>
+    <label for="shopping-list">Shopping list</label>
+    <textarea id="shopping-list" name="shopping_list" rows="4" required maxlength="1000" placeholder="2 × milk, 1 × bread">{{ values.get('shopping_list', '') }}</textarea>
+    <label for="window-id">Delivery date and time</label>
+    <select id="window-id" name="window_id" required>
+      {% for window in windows %}
+      <option value="{{ window.id }}"{% if values.get('window_id') == window.id | string %} selected{% endif %}>{{ window_label(window.starts_at, window.ends_at) }}</option>
+      {% endfor %}
+    </select>
+    <div class="fields-pair">
+      <div>
+        <label for="resident-name">Resident name (optional)</label>
+        <input id="resident-name" name="resident_name" value="{{ values.get('resident_name', '') }}" maxlength="80">
+      </div>
+      <div>
+        <label for="mobile">Mobile number (optional)</label>
+        <input id="mobile" name="mobile" type="tel" value="{{ values.get('mobile', '') }}" maxlength="18">
+      </div>
+    </div>
+    <button type="submit">Log confirmed order</button>
+  </form>
+  {% else %}
+  <p>There’s no delivery window taking orders.</p>
+  {% endif %}
+  <p><a href="/staff/queue">Back to delivery queue</a></p>
+</section>
+{% endblock %}

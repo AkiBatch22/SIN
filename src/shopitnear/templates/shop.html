@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Order groceries') }} · Dahiya Traders{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='catalogue.js') }}" defer></script>{% endblock %}
+{% block main %}
+{% if household %}
+<p class="location">{{ store.society }} · {{ household.tower }}, {{ t('Flat') }} {{ household.flat }}</p>
+{% endif %}
+<h1>{{ t('Order groceries') }}</h1>
+{% if catalogue_unavailable %}
+<section class="panel" role="alert"><p>{{ t('The catalogue is temporarily unavailable. Try again in a moment.') }}</p></section>
+{% elif not products %}
+<section class="panel"><p>{{ t('The store has no items available yet. Check back later or call the shop.') }}</p></section>
+{% else %}
+<form class="shop-grid" method="post" action="/cart">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <section class="panel" aria-labelledby="catalogue-heading">
+    <h2 id="catalogue-heading">{{ t('Essentials') }}</h2>
+    <label for="product-search">{{ t('Search products') }}</label>
+    <input id="product-search" type="search" autocomplete="off" aria-controls="catalogue-products">
+    <p id="no-products" class="muted" role="status" hidden>{{ t('No products match your search.') }}</p>
+    <div id="catalogue-products">
+    {% for product in products %}
+    <article class="product" data-search="{{ product.name }} {{ product.sku }}">
+      <div>
+        <h3>{{ product.name }}</h3>
+        <p class="muted">{{ product.unit }} · {{ product.price_paise | rupees }}</p>
+      </div>
+      <label class="quantity">
+        <span class="sr-only">{{ product.name }} {{ t('quantity') }}</span>
+        <input type="number" name="quantity_{{ product.id }}" value="{{ quantities.get(product.id, 0) }}" min="0" max="20" inputmode="numeric">
+      </label>
+    </article>
+    {% endfor %}
+    </div>
+  </section>
+  <section class="panel checkout" aria-labelledby="delivery-heading">
+    <h2 id="delivery-heading">{{ t('Delivery') }}</h2>
+    {% if window %}
+    <p class="window">{{ window_label(window.starts_at, window.ends_at, locale) }}</p>
+    <p class="muted">{{ t('Free delivery') if store.fee_paise == 0 else t('Delivery') ~ " " ~ (store.fee_paise | rupees) }}
+    {% if store.minimum_paise %} · {{ t('Minimum order') }} {{ store.minimum_paise | rupees }}{% endif %}</p>
+    <button type="submit">{{ t('Review basket') }}</button>
+    {% else %}
+    <p>{{ t('There’s no delivery window available. Check back later or call the shop.') }}</p>
+    {% endif %}
+  </section>
+</form>
+{% endif %}
+{% endblock %}

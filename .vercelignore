@@ -1,0 +1,11 @@
+.env
+.env.*
+.local/
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+founder-deck/
+founder-deck-lean-canvas/
+qa-live/
+tests/

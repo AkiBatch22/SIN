@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Review your order') }} · Dahiya Traders{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='checkout.js') }}" defer></script>{% endblock %}
+{% block main %}
+<section class="panel narrow checkout">
+  <p class="location">{{ household.store.society }} · {{ household.tower }}, {{ t('Flat') }} {{ household.flat }}</p>
+  <h1>{{ t('Review your order') }}</h1>
+  {% if reasons or removed or errors or previous_window %}
+  <div id="checkout-notice" class="notice" role="{{ 'alert' if errors or previous_total is not none else 'status' }}" tabindex="-1" autofocus>
+    {% if previous_total is not none %}<strong>{{ t('Review the updated basket before requesting your order.') }}</strong>{% endif %}
+    {% for reason in reasons %}<p>{{ t(reason) }}</p>{% endfor %}
+    {% if removed %}<p>{{ t('Removed items') }} · {{ removed | join(', ') }}</p>{% endif %}
+    {% if previous_window %}<p>{{ t('Previous delivery window') }} · {{ window_label(previous_window[0], previous_window[1], locale) }}</p>{% endif %}
+    {% if previous_total is not none %}<p>{{ t('Previously reviewed total') }} · {{ previous_total | rupees }}</p>{% endif %}
+    {% if errors %}
+    <strong>{{ t('Check your contact details.') }}</strong>
+    <ul>
+      {% for field, message in errors.items() %}
+      <li><a href="#{{ field }}">{{ t(message) }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endif %}
+  {% if windows %}
+  <p id="checkout-window-preview" class="window" role="status">{% if basket.window %}{{ window_label(basket.window.starts_at, basket.window.ends_at, locale) }}{% endif %}</p>
+  {% else %}
+  <p>{{ t('There’s no delivery window available. Check back later or call the shop.') }}</p>
+  {% endif %}
+  {% if basket.products %}
+  <ul class="receipt-lines">
+    {% for product in basket.products %}
+    <li><span>{{ basket.items[product.id] }} × {{ product.name }} <small>({{ product.unit }})</small></span><strong>{{ (basket.items[product.id] * product.price_paise) | rupees }}</strong></li>
+    {% endfor %}
+    <li><span>{{ t('Items subtotal') }}</span><strong>{{ basket.subtotal_paise | rupees }}</strong></li>
+    <li><span>{{ t('Delivery') }}</span><strong>{{ basket.fee_paise | rupees }}</strong></li>
+    <li class="total"><span>{{ t('Total') }}</span><strong>{{ (basket.subtotal_paise + basket.fee_paise) | rupees }}</strong></li>
+  </ul>
+  {% if basket.minimum_paise %}
+  <p>{{ t('Minimum order') }} · {{ basket.minimum_paise | rupees }}</p>
+  {% if basket.subtotal_paise < basket.minimum_paise %}
+  <p role="alert">{{ t('Your basket is below this store’s minimum order.') }}</p>
+  {% endif %}
+  {% endif %}
+  {% else %}
+  <p>{{ t('Your basket is empty.') }}</p>
+  {% endif %}
+  {% if windows and basket.products %}
+  <form method="post" action="/orders">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if quote %}<input type="hidden" name="quote" value="{{ quote }}">{% endif %}
+    <label for="window_id">{{ t('Delivery date and time') }}</label>
+    <select id="window_id" name="window_id" required>
+      {% if not basket.window %}<option value="" selected disabled>{{ t('Choose a delivery date and time.') }}</option>{% endif %}
+      {% for window in windows %}
+      <option value="{{ window.id }}"{% if basket.window and window.id == basket.window.id %} selected{% endif %}>{{ window_label(window.starts_at, window.ends_at, locale) }}</option>
+      {% endfor %}
+    </select>
+    <label for="resident_name">{{ t('Your name') }}</label>
+    <input id="resident_name" name="resident_name" value="{{ contact.get('resident_name', '') }}" required maxlength="80" autocomplete="name"{% if errors.resident_name %} aria-invalid="true" aria-describedby="resident-name-error"{% endif %}>
+    {% if errors.resident_name %}<p id="resident-name-error" class="field-error">{{ t(errors.resident_name) }}</p>{% endif %}
+    <label for="mobile">{{ t('Mobile number') }}</label>
+    <input id="mobile" name="mobile" value="{{ contact.get('mobile', '') }}" type="tel" required maxlength="18" autocomplete="tel" inputmode="tel" aria-describedby="mobile-hint{% if errors.mobile %} mobile-error{% endif %}"{% if errors.mobile %} aria-invalid="true"{% endif %}>
+    <p id="mobile-hint" class="muted">{{ t('Use a 10-digit Indian mobile number.') }}</p>
+    {% if errors.mobile %}<p id="mobile-error" class="field-error">{{ t(errors.mobile) }}</p>{% endif %}
+    <p class="muted">{{ t('The store confirms your order. Pay by cash or UPI at handoff.') }}</p>
+    {% if quote %}<button type="submit">{{ t('Request order') }}</button>{% endif %}
+  </form>
+  {% endif %}
+  <p><a href="/shop">{{ t('Edit basket') }}</a></p>
+</section>
+{% endblock %}
